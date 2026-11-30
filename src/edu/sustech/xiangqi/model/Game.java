@@ -16,10 +16,10 @@ public class Game {
     private boolean isEnd;
     private boolean isRedWin;
     private boolean isRedTurn;
+    private String redPlayer;
+    private String blackPlayer;
     private final List<StepRecord> history = new ArrayList<>();
-
-
-    public Game(GameMode gameMode,Board board) {
+    public Game(GameMode gameMode,Board board,String redPlayer,String blackPlayer) {
         this.gameMode = gameMode;
         if (board == null) {
             board=new Board();
@@ -31,10 +31,14 @@ public class Game {
         redisincheck=false;//红方被将军
         blackisincheck=false;//黑方被将军
         isRedTurn=board.getISREDTURN();
+        this.redPlayer=redPlayer;
+        this.blackPlayer=blackPlayer;
 
     }
 
     //各个getter
+    public String getSecondPlayer() {return redPlayer;}
+    public String getFirstPlayer() {return blackPlayer;}
     public Board getInitialBoard() {return new Board(initialBoard);}
     public boolean isChecked() {return checked;}
     public boolean isStalemate() {return isStalemate;}

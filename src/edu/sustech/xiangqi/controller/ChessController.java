@@ -9,17 +9,23 @@ import java.awt.Point;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 
-// 处理点击和选中状态
-public class ChessController extends MouseAdapter {
-    private final Board board;
+/**
+ * 棋盘输入控制器（Controller 层）。
+ * <p>
+ * 只负责把鼠标点击翻译成“选中 / 取消选中 / 请求走子”，
+ * 规则判定和棋盘状态全部交给 {@link GameController} / Model。
+ * 选中状态属于交互状态，因此保存在这里，而不是 View 里。
+ */
+public final class ChessController extends MouseAdapter {
+
+    private final GameController gameController;
     private final BoardPanel boardPanel;
 
-    // 默认 -1 没有选中任何棋子，而且selectedRow和selectedCol只在选中棋子时才会被赋值
     private int selectedRow = -1;
     private int selectedCol = -1;
 
-    public ChessController(Board board, BoardPanel boardPanel) {
-        this.board = board;
+    public ChessController(GameController gameController, BoardPanel boardPanel) {
+        this.gameController = gameController;
         this.boardPanel = boardPanel;
     }
 
@@ -28,29 +34,37 @@ public class ChessController extends MouseAdapter {
         if (!SwingUtilities.isLeftMouseButton(event)) {
             return;
         }
-
         Point position = boardPanel.getIntersectionAt(event.getX(), event.getY());
         if (position != null) {
             handleClick(position.y, position.x);
         }
     }
 
-
     private void handleClick(int row, int col) {
-        if (row == selectedRow && col == selectedCol) {   // 第一种情况：点击已选中的棋子
+        // 每次都取最新 Board，避免悔棋 / 重开后继续使用旧引用
+        Board board = gameController.getBoard();
+        if (board == null || gameController.isGameOver()) {
+            clearSelection();
+            return;
+        }
+
+        // 1. 再次点击已选中的棋子：取消选中
+        if (row == selectedRow && col == selectedCol) {
             clearSelection();
             return;
         }
 
         Piece clickedPiece = board.getPieceAt(row, col);
-        if (selectedRow == -1) {   // 第二种情况：没有选中任何棋子时，点击棋子则选中
-            if (clickedPiece != null && clickedPiece.isRed() == board.getISREDTURN()) {
-                select(row, col);   
+
+        // 2. 当前没有选中棋子：只允许选中轮到自己走的一方的棋子
+        if (selectedRow < 0) {
+            if (clickedPiece != null && clickedPiece.isRed() == gameController.isRedTurn()) {
+                select(row, col);
             }
             return;
         }
 
-        // 点击另一枚己方棋子时切换选择
+        // 3. 已选中棋子，又点击了另一枚己方棋子：切换选中
         Piece selectedPiece = board.getPieceAt(selectedRow, selectedCol);
         if (clickedPiece != null && selectedPiece != null
                 && clickedPiece.isRed() == selectedPiece.isRed()) {
@@ -58,21 +72,22 @@ public class ChessController extends MouseAdapter {
             return;
         }
 
-        // 移动失败时保留选择，用户可以继续选择其他落点
-        if (board.tryMove(selectedRow, selectedCol, row, col)) {
+        // 4. 请求走子；失败则保留选中，让玩家重新点目标点
+        if (gameController.tryMove(selectedRow, selectedCol, row, col)) {
             clearSelection();
         }
     }
 
     private void select(int row, int col) {
-        selectedRow = row;
-        selectedCol = col;
+        this.selectedRow = row;
+        this.selectedCol = col;
         boardPanel.showSelection(row, col);
     }
 
-    private void clearSelection() {
-        selectedRow = -1;
-        selectedCol = -1;
-        boardPanel.showSelection(-1, -1);
+    /** 悔棋 / 重开 / 游戏结束时由 {@link GameController} 调用。 */
+    public void clearSelection() {
+        this.selectedRow = -1;
+        this.selectedCol = -1;
+        boardPanel.clearSelection();
     }
 }

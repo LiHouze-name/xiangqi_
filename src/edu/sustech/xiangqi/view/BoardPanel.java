@@ -14,17 +14,34 @@ import java.awt.Graphics2D;
 import java.awt.Point;
 import java.awt.RenderingHints;
 
-// 绘制棋盘、棋子和选中效果
+/**
+ * 棋盘渲染组件（View 层）。
+ * <p>
+ * 只做三件事：
+ * 1. 把 {@link Board} 画出来；
+ * 2. 把鼠标坐标换算成棋盘交叉点；
+ * 3. 显示选中框。
+ * <p>
+ * 它不创建 Game、不处理鼠标业务、不判断走子是否合法，
+ * 棋盘数据由 Controller 通过 {@link #setBoard(Board)} 注入。
+ */
 public final class BoardPanel extends JPanel {
     private static final long serialVersionUID = 1L;
-    private static final int CELL_SIZE = 52; //
+
+    private static final int CELL_SIZE = 52;
     private static final int MARGIN = 36;
     private static final int PIECE_RADIUS = 21;
     private static final int HIT_RADIUS = 23;
 
-    private final Board board;
+    /** 当前显示的棋盘，未开局时为 null。 */
+    private Board board;
+
     private int highlightedRow = -1;
     private int highlightedCol = -1;
+
+    public BoardPanel() {
+        this(null);
+    }
 
     public BoardPanel(Board board) {
         this.board = board;
@@ -34,8 +51,25 @@ public final class BoardPanel extends JPanel {
                 MARGIN * 2 + CELL_SIZE * (Board.ROWS - 1)));
     }
 
-    // 返回交叉点坐标（棋盘坐标）
+    /** 切换当前棋盘（开局 / 重开时调用），同时清除选中框。 */
+    public void setBoard(Board board) {
+        this.board = board;
+        clearSelection();
+    }
+
+    public Board getBoard() {
+        return board;
+    }
+
+    /**
+     * 把组件坐标换算成棋盘交叉点。
+     *
+     * @return 棋盘坐标 (x = col, y = row)；点到棋盘外或离交叉点太远时返回 null
+     */
     public Point getIntersectionAt(int x, int y) {
+        if (board == null) {
+            return null;
+        }
         int col = (int) Math.round((x - MARGIN) / (double) CELL_SIZE);
         int row = (int) Math.round((y - MARGIN) / (double) CELL_SIZE);
         if (!board.isInside(row, col)) {
@@ -50,10 +84,15 @@ public final class BoardPanel extends JPanel {
         return new Point(col, row);
     }
 
+    /** 高亮某个交叉点；传入 (-1, -1) 表示取消高亮。 */
     public void showSelection(int row, int col) {
         highlightedRow = row;
         highlightedCol = col;
         repaint();
+    }
+
+    public void clearSelection() {
+        showSelection(-1, -1);
     }
 
     @Override
@@ -62,7 +101,9 @@ public final class BoardPanel extends JPanel {
         Graphics2D g = (Graphics2D) graphics.create();
         g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
         drawBoard(g);
-        drawPieces(g);
+        if (board != null) {
+            drawPieces(g);
+        }
         g.dispose();
     }
 

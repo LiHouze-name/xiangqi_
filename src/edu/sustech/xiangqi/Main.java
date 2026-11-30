@@ -1,24 +1,17 @@
 package edu.sustech.xiangqi;
 
-import edu.sustech.xiangqi.controller.ChessController;
-import edu.sustech.xiangqi.model.Board;
-import edu.sustech.xiangqi.view.ChessFrame;
+import edu.sustech.xiangqi.controller.AppController;
 
 import javax.swing.SwingUtilities;
 
-// 程序入口
+/**
+ * 程序入口。
+ * <p>
+ * 只负责把 {@link AppController} 放到 Swing 事件线程上启动；
+ * 登录、页面流转、对局和存档都在 Controller 层完成。
+ */
 public class Main {
     public static void main(String[] args) {
-        SwingUtilities.invokeLater(new Runnable() {
-            @Override
-            public void run() {
-                Board board = new Board();
-                ChessFrame frame = new ChessFrame(board);
-                ChessController controller = new ChessController(board, frame.getBoardPanel());
-
-                frame.getBoardPanel().addMouseListener(controller);
-                frame.setVisible(true);
-            }
-        });
+        SwingUtilities.invokeLater(() -> new AppController().start());
     }
 }

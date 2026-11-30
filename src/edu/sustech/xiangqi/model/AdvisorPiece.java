@@ -13,12 +13,10 @@ public class AdvisorPiece extends Piece {
         if (Math.abs(toRow - fromRow) != 1 || Math.abs(toCol - fromCol) != 1) {
             return false;
         }
-
         // 列判断
         if (toCol < 3 || toCol > 5) {
             return false;
         }
-
         // 行判断
         // 已补齐黑方棋子的行判断
         return isRed()?toRow >= 7 && toRow <= 9:toRow >= 0 && toRow <= 2;

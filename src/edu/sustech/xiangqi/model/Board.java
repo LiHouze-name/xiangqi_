@@ -12,7 +12,7 @@ public class Board {
     private HashMap<Piece, Pos> ptopos=new HashMap<>();//反向表
     // 存储棋子位置
     private final Piece[][] pieces = new Piece[ROWS][COLS];
-    public Board() {
+    protected Board() {
         initializePieces();
     }
     private void placePiece(Piece piece,int r,int c){
@@ -22,7 +22,7 @@ public class Board {
     private Piece redgeneralpiece;
     private Piece blackgeneralpiece;//把将帅变量的作用域扩大，用于判断将帅见面
 
-    private void initializePieces() {
+    protected void initializePieces() {
         //红仕
         placePiece(new AdvisorPiece(true),9,3);
         placePiece(new AdvisorPiece(true),9,5);
@@ -83,7 +83,7 @@ public class Board {
     }
 
     //拷贝构造：共享 Piece 引用
-     Board(Board other) {
+     protected Board(Board other) {
         this.ISREDTURN = other.ISREDTURN;
         this.redgeneralpiece = other.redgeneralpiece;
         this.blackgeneralpiece = other.blackgeneralpiece;
@@ -93,7 +93,7 @@ public class Board {
         }
     }
 
-    public void Move(int fromRow, int fromCol, int toRow, int toCol){//用这个实际移动
+    protected void Move(int fromRow, int fromCol, int toRow, int toCol){//用这个实际移动
         Piece piece = getPieceAt(fromRow, fromCol);
         Piece captured = pieces[toRow][toCol];
         pieces[fromRow][fromCol] = null;
@@ -104,7 +104,7 @@ public class Board {
         ptopos.put(piece, new Pos(toRow, toCol));
     }//从trymove单分出来的“实际移动+维护”//不带回合切换，由调用方负责
 
-    public void undoMove(int fromRow, int fromCol, int toRow, int toCol, Piece capturedPiece) {//不带回合切换，由调用方负责
+    protected void undoMove(int fromRow, int fromCol, int toRow, int toCol, Piece capturedPiece) {//不带回合切换，由调用方负责
         Piece moving = pieces[toRow][toCol]; // 当前在终点的子
 
         // 1. 移动回起点
@@ -121,7 +121,7 @@ public class Board {
     }
 
     //检查走完后将帅是否安全用的方法（包括照面检查）
-    public boolean isGeneralSafe(boolean redside) {
+    protected boolean isGeneralSafe(boolean redside) {
         Piece my = redside ? redgeneralpiece : blackgeneralpiece;
         Pos gp = ptopos.get(my);
         if (gp == null) return false;               // 防NPE
@@ -135,7 +135,7 @@ public class Board {
         return !isFacing();
     }
 
-    public boolean tryMove(int fromRow, int fromCol, int toRow, int toCol) {//不再实际移动
+    protected boolean tryMove(int fromRow, int fromCol, int toRow, int toCol) {//不再实际移动
         if (!isInside(fromRow, fromCol) || !isInside(toRow, toCol)) {
             return false;
         }
@@ -172,7 +172,7 @@ public class Board {
     }//结束trymove
 
 
-    public boolean isFacing(){
+    protected boolean isFacing(){
         if (ptopos.get(redgeneralpiece).c() == ptopos.get(blackgeneralpiece).c()) {
             int num = 0;
             int rr = ptopos.get(redgeneralpiece).r();
@@ -190,7 +190,7 @@ public class Board {
     }
 
 
-    public boolean hasAnyLegalMove(boolean redSide) {
+    protected boolean hasAnyLegalMove(boolean redSide) {
         // 直接遍历反向表，拿到所有存活棋子的坐标
         for (Map.Entry<Piece, Pos> entry : ptopos.entrySet()) {
             Piece piece = entry.getKey();
@@ -216,7 +216,7 @@ public class Board {
         return false;
     }
 
-    public boolean getISREDTURN() {
+    protected boolean getISREDTURN() {
         return ISREDTURN;
     }
 
@@ -232,7 +232,7 @@ public class Board {
         return pieces[row][col];
     }
 
-    public void switchTurn() {
+    protected void switchTurn() {
         ISREDTURN=!ISREDTURN;
     }
 }
